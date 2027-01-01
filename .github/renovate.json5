@@ -1,96 +1,98 @@
 {
-  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
-    "config:best-practices",
-    ":semanticCommits",
+    'config:best-practices',
+    ':semanticCommits',
   ],
-  dependencyDashboard: false,
-  baseBranchPatterns: ["develop"],
-  timezone: "Europe/Berlin",
-  schedule: ["before 5am on saturday"],
-  labels: ["dependencies"],
-  platformAutomerge: true,
-
-  // Renovate's own security path, complementing security-yarn-lock.yml.
-  // Renovate does not manage .kotlin-js-store/yarn.lock (there is no package.json to
-  // hang an npm manager off), so `osvVulnerabilityAlerts` queries osv.dev for the deps
-  // it *does* see - which, thanks to the npm customManager below, includes every
-  // existing resolution() line. A pin that later turns vulnerable then gets its own
-  // immediate PR instead of waiting for Saturday.
-  osvVulnerabilityAlerts: true,
-
-  // Mergeable object: these keys layer on top of the defaults. Inherited unchanged:
-  //   schedule: []                    -> ignores the Saturday window above
-  //   prCreation: "immediate"
-  //   groupName: null                 -> never folded into the grouped non-major PR
-  //   commitMessageSuffix: "[SECURITY]"
-  //   vulnerabilityFixStrategy: "lowest"
-  // `automerge` is deliberately NOT set here, so the minor/patch rule below still
-  // decides: minor/patch security fixes automerge, a major one waits for a human.
-  // Note there is no severity matcher in Renovate, so this cannot be limited to
-  // HIGH/CRITICAL the way the workflow is - expect the occasional MODERATE/LOW PR.
-  vulnerabilityAlerts: {
-    labels: ["dependencies", "security"],
-    // Everything here is an exact pin, so the inherited "update-lockfile" is a no-op.
-    rangeStrategy: "replace",
+  dependencyDashboard: {
+    enabled: false,
   },
-
-  // Keep the lockfile fresh and automerge those refreshes too.
+  baseBranchPatterns: [
+    'develop',
+  ],
+  timezone: 'Europe/Berlin',
+  schedule: [
+    'before 5am on saturday',
+  ],
+  labels: [
+    'dependencies',
+  ],
+  platformAutomerge: true,
+  osvVulnerabilityAlerts: true,
+  vulnerabilityAlerts: {
+    labels: [
+      'dependencies',
+      'security',
+    ],
+    rangeStrategy: 'replace',
+  },
   lockFileMaintenance: {
     enabled: true,
     automerge: true,
-    schedule: ["before 5am on saturday"],
+    schedule: [
+      'before 5am on saturday',
+    ],
   },
-
-  // Renovate manages these automatically: gradle/libs.versions.toml,
-  // gradle-wrapper.properties, .github/workflows/*.yml and the Dockerfile images.
   customManagers: [
     {
-      customType: "regex",
-      description: "Update YarnPlugin npm resolutions in build.gradle.kts",
-      managerFilePatterns: ["(^|.*/)build\\.gradle\\.kts$"],
-      matchStrings: [
-        "resolution\\(\"(?<depName>[^\"]+)\",\\s*\"(?<currentValue>[^\"]+)\"",
+      customType: 'regex',
+      description: 'Update YarnPlugin npm resolutions in build.gradle.kts',
+      managerFilePatterns: [
+        '(^|.*/)build\\.gradle\\.kts$',
       ],
-      datasourceTemplate: "npm",
+      matchStrings: [
+        'resolution\\("(?<depName>[^"]+)",\\s*"(?<currentValue>[^"]+)"',
+      ],
+      datasourceTemplate: 'npm',
     },
     {
-      customType: "regex",
-      description: "Update Kotlin/JS npm() dependencies in build.gradle.kts",
-      managerFilePatterns: ["(^|.*/)build\\.gradle\\.kts$"],
-      matchStrings: [
-        "npm\\(\"(?<depName>[^\"]+)\",\\s*\"(?<currentValue>[^\"]+)\"\\)",
+      customType: 'regex',
+      description: 'Update Kotlin/JS npm() dependencies in build.gradle.kts',
+      managerFilePatterns: [
+        '(^|.*/)build\\.gradle\\.kts$',
       ],
-      datasourceTemplate: "npm",
+      matchStrings: [
+        'npm\\("(?<depName>[^"]+)",\\s*"(?<currentValue>[^"]+)"\\)',
+      ],
+      datasourceTemplate: 'npm',
     },
     {
-      customType: "regex",
-      description: "Update the pinned osv-scanner release in the security workflows",
-      managerFilePatterns: ["^\\.github/workflows/security-(yarn-lock|gradle)\\.yml$"],
-      matchStrings: ["OSV_SCANNER_VERSION:\\s*(?<currentValue>v[\\d.]+)"],
-      depNameTemplate: "google/osv-scanner",
-      datasourceTemplate: "github-releases",
+      customType: 'regex',
+      description: 'Update the pinned osv-scanner release in the security workflows',
+      managerFilePatterns: [
+        '^\\.github/workflows/security-(yarn-lock|gradle)\\.yml$',
+      ],
+      matchStrings: [
+        'OSV_SCANNER_VERSION:\\s*(?<currentValue>v[\\d.]+)',
+      ],
+      depNameTemplate: 'google/osv-scanner',
+      datasourceTemplate: 'github-releases',
     },
   ],
-
   packageRules: [
     {
-      groupName: "Kotlin and KSP",
+      groupName: 'Kotlin and KSP',
       matchPackageNames: [
-        "/^org.jetbrains.kotlin/",
-        "/^com.google.devtools.ksp/",
+        '/^org.jetbrains.kotlin/',
+        '/^com.google.devtools.ksp/',
       ],
     },
     {
-      // Automerge minor/patch (and pin/digest) once CI passes; majors stay manual.
-      matchUpdateTypes: ["minor", "patch", "pin", "digest"],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+        'pin',
+        'digest',
+      ],
       automerge: true,
     },
     {
-      // Bundle all non-major updates into a single PR to cut down on noise.
-      matchUpdateTypes: ["minor", "patch"],
-      groupName: "all non-major dependencies",
-      groupSlug: "all-minor-patch",
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+      ],
+      groupName: 'all non-major dependencies',
+      groupSlug: 'all-minor-patch',
     },
   ],
 }
