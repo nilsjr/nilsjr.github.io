@@ -15,7 +15,7 @@ plugins {
 }
 
 group = "de.nilsdruyen"
-version = "2026.12.0"
+version = "2027.0.0"
 
 kotlin {
   js {
