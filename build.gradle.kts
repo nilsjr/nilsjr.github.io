@@ -15,7 +15,7 @@ plugins {
 }
 
 group = "de.nilsdruyen"
-version = "2026.12.0"
+version = "2027.0.0"
 
 kotlin {
   js {
@@ -53,21 +53,21 @@ rootProject.plugins.withType<YarnPlugin> {
     lockFileDirectory = project.rootDir.resolve(".kotlin-js-store")
 
     resolution("body-parser", "1.20.9")
-    resolution("brace-expansion", "5.0.12")
+    resolution("brace-expansion", "5.1.6")
     resolution("braces", "3.0.3")
     resolution("browserslist", "4.28.7")
     resolution("compression", "1.8.2")
-    resolution("cross-spawn", "7.0.6")
+    resolution("cross-spawn", "7.1.2")
     resolution("diff", "5.2.2")
-    resolution("engine.io", "6.6.10")
+    resolution("engine.io", "6.6.13")
     resolution("fast-uri", "3.1.9")
     resolution("flatted", "3.4.2")
     resolution("follow-redirects", "1.16.2")
-    resolution("glob", "14.0.3")
-    resolution("http-proxy-middleware", "2.0.10")
-    resolution("js-yaml", "4.3.2")
+    resolution("glob", "15.0.14")
+    resolution("http-proxy-middleware", "2.0.12")
+    resolution("js-yaml", "4.3.3")
     resolution("launch-editor", "2.14.2")
-    resolution("minimatch", "11.0.3")
+    resolution("minimatch", "11.0.26")
     resolution("nanoid", "3.3.18")
     resolution("path-to-regexp", "0.1.13")
     resolution("proxy-addr", "2.0.8")
@@ -76,9 +76,12 @@ rootProject.plugins.withType<YarnPlugin> {
     resolution("shell-quote", "1.11.0")
     resolution("socket.io-parser", "4.2.7")
     resolution("source-map-js", "1.2.2")
+    resolution("terser", "5.51.4")
+    resolution("ua-parser-js", "0.7.42")
     resolution("uuid", "11.1.1")
     resolution("webpack-dev-middleware", "7.4.6")
-    resolution("ws", "8.21.0")
+    resolution("websocket-driver", "0.8.3")
+    resolution("ws", "8.23.4")
   }
   rootProject.the<NodeJsRootExtension>().apply {
     versions.webpackDevServer.version = libs.versions.webpackDevServer.get()
